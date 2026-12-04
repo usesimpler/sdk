@@ -4,6 +4,9 @@ export type {
   PageSection,
   PageWithSections,
   PublicSite,
+  SiteForm,
+  SiteFormField,
+  SiteFormFieldType,
   SiteListing,
 } from "@usesimpler/api-schema";
 export type { OAuthAuth, SessionAuth, SimplerAuth } from "./auth.js";

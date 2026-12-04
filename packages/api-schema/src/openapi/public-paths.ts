@@ -8,5 +8,7 @@ export const PUBLIC_OPENAPI_PATHS = [
   "/v1/listings/{id}/media",
   "/v1/pages",
   "/v1/pages/{slug}",
+  "/v1/public/site-forms/{publicId}/submissions",
   "/v1/site",
+  "/v1/site/forms",
 ] as const;

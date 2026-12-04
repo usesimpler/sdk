@@ -3,6 +3,8 @@ import type {
   PageNode,
   PageWithSections,
   PublicSite,
+  SiteForm,
+  SiteFormsResponse,
   SiteListing,
 } from "@usesimpler/api-schema";
 import { parseSiteListing, parseSiteListingsResponse } from "@usesimpler/api-schema/site-listing";
@@ -25,6 +27,16 @@ export function createPublicPagesResource(transport: Transport) {
     },
     async getBySlug(slug: string): Promise<PageWithSections> {
       return transport.request<PageWithSections>(`/pages/${encodeURIComponent(slug)}`);
+    },
+  };
+}
+
+/** Site API key read of the Site's enabled forms. Visitors submit from the browser, not here. */
+export function createSiteFormsResource(transport: Transport) {
+  return {
+    async list(): Promise<SiteForm[]> {
+      const body = await transport.request<SiteFormsResponse>("/site/forms");
+      return body.data;
     },
   };
 }

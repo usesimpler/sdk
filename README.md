@@ -8,7 +8,28 @@ Integrators install the client from npmjs.com. No token is required. The schema 
 npm install @usesimpler/sdk-core
 ```
 
-`forSite` takes a Site API key and reads Site branding, Pages, and Listings with their media. `forTeam` and `forOrg` ship in the same client and expose no resources.
+`forSite` takes a Site API key and reads Site branding, Pages, the Site's enabled forms, and Listings with their media. `forTeam` and `forOrg` ship in the same client and expose no resources.
+
+## Site forms
+
+Read a Site's enabled forms on your server with the Site API key:
+
+```ts
+const forms = await simpler.forSite(process.env.SITE_API_KEY).forms.list();
+// [{ public_id: "sf_...", name: "Enquiry", fields: [{ key: "email", type: "email", required: true, ... }] }]
+```
+
+Render the form with your own markup, then submit from the visitor's browser with a plain `fetch`. The submit endpoint takes no credentials, so never send a Site API key from the browser. This is why the client has no submit method.
+
+```ts
+await fetch(`${apiBase}/v1/public/site-forms/${publicId}/submissions`, {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ values: { name, email }, company: "" }), // keyed by field `key`; `company` is a decoy and stays empty
+});
+```
+
+`201` means accepted. `400` lists each invalid field by key, `403` means the origin is not allowed for the form, `404` means an unknown or disabled form, and `429` means slow down. See `openapi/public-openapi.json`.
 
 ## Public OpenAPI document
 

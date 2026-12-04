@@ -3,7 +3,13 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { createSimplerClient, type SiteScopedSimplerClient } from "./create-client.js";
-import type { PageNode, PageWithSections, PublicSite, SiteListing } from "./index.js";
+import type {
+  PageNode,
+  PageWithSections,
+  PublicSite,
+  SiteForm,
+  SiteListing,
+} from "./index.js";
 
 const corePackage = JSON.parse(
   readFileSync(new URL("../package.json", import.meta.url), "utf8"),
@@ -30,6 +36,7 @@ type MarketingReads = {
     list: () => Promise<PageNode[]>;
     getBySlug: (slug: string) => Promise<PageWithSections>;
   };
+  forms: { list: () => Promise<SiteForm[]> };
   listings: {
     list: () => Promise<SiteListing[]>;
     get: (id: string) => Promise<SiteListing>;
@@ -110,20 +117,27 @@ describe("Simpler API client publish surface", () => {
     ).toEqual([]);
   });
 
-  it("forSite exposes branding, pages, and listing list, get, and media", () => {
+  it("forSite exposes branding, pages, forms, and listing list, get, and media", () => {
     const client = createSimplerClient({
       apiBase: "http://api.test",
       auth: { type: "oauth", accessToken: "session-token" },
     });
     const siteClient = marketingReads(client.forSite("site_abc"));
 
-    expect(Object.keys(siteClient).sort()).toEqual(["listings", "pages", "site", "withResources"]);
+    expect(Object.keys(siteClient).sort()).toEqual([
+      "forms",
+      "listings",
+      "pages",
+      "site",
+      "withResources",
+    ]);
     expect(Object.keys(siteClient.listings).sort()).toEqual(["get", "list", "listMedia"]);
     expect(siteClient).not.toHaveProperty("deals");
     expect(siteClient).not.toHaveProperty("tasks");
     expect(typeof siteClient.site.get).toBe("function");
     expect(typeof siteClient.pages.list).toBe("function");
     expect(typeof siteClient.pages.getBySlug).toBe("function");
+    expect(Object.keys(siteClient.forms)).toEqual(["list"]);
   });
 
   it("forTeam and forOrg expose no resources", () => {

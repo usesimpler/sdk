@@ -123,4 +123,38 @@ describe("forSite", () => {
       },
     ]);
   });
+
+  it("lists the Site's forms with the Site API key and unwraps the data envelope", async () => {
+    const form = {
+      public_id: "sf_ExampleFormId0000000000",
+      name: "Enquiry",
+      fields: [{ key: "name", label: "Name", description: null, type: "text", required: true }],
+    };
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({ data: [form] }),
+      url: "http://api.test/v1/site/forms",
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const client = createSimplerClient({
+      apiBase: "http://api.test",
+      auth: { type: "oauth", accessToken: "session-token" },
+    });
+    const forms = await client.forSite("site_abc123secret").forms.list();
+
+    expect(forms).toEqual([form]);
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe("http://api.test/v1/site/forms");
+    expect((init.headers as Record<string, string>).Authorization).toBe("Bearer site_abc123secret");
+  });
+
+  it("has no submit method, so a Site API key never goes into a visitor's browser", () => {
+    const client = createSimplerClient({
+      apiBase: "http://api.test",
+      auth: { type: "oauth", accessToken: "session-token" },
+    });
+    expect(Object.keys(client.forSite("site_abc").forms)).toEqual(["list"]);
+  });
 });
