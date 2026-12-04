@@ -53,7 +53,7 @@ const siteLinkedInstagramMediaSchema = z
 
 /**
  * Listing body for a Site API key.
- * Address, price, description, dates, and Stage stay.
+ * Address, home details, price, description, dates, and Stage stay.
  * Seller, campaign, org, team, accepted Offer, and agent email and member ids do not.
  */
 export const siteListingSchema = z
@@ -96,6 +96,45 @@ export const siteListingSchema = z
     latitude: z.number().nullable().optional(),
     longitude: z.number().nullable().optional(),
     listing_id: z.string().nullable().optional(),
+    property_type: z
+      .string()
+      .nullable()
+      .optional()
+      .openapi({ description: 'The agent\'s own wording, for example "Detached" or "Condo".' }),
+    bedrooms_above_grade: z.number().int().nullable().optional(),
+    bedrooms_below_grade: z
+      .number()
+      .int()
+      .nullable()
+      .optional()
+      .openapi({ description: 'Basement bedrooms. 3 above and 1 below is often shown as "3+1".' }),
+    bathrooms_full: z.number().int().nullable().optional(),
+    bathrooms_partial: z
+      .number()
+      .int()
+      .nullable()
+      .optional()
+      .openapi({ description: "Half and other partial bathrooms." }),
+    living_area: z
+      .number()
+      .int()
+      .nullable()
+      .optional()
+      .openapi({ description: "Finished living area in square feet." }),
+    lot_size_dimensions: z
+      .string()
+      .nullable()
+      .optional()
+      .openapi({ description: 'Lot dimensions as written, for example "50 x 120 ft" or "1.3 acres".' }),
+    tax_annual_amount: z
+      .number()
+      .int()
+      .nullable()
+      .optional()
+      .openapi({
+        description: "Annual property tax in integer cents (for example, 512345 is $5,123.45).",
+      }),
+    tax_year: z.number().int().nullable().optional(),
     thumbnail_url: z.string().nullable().optional(),
     derived_stage_id: z.string().nullable().optional(),
     derived_stage: listingStageSchema.nullable().optional(),
