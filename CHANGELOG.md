@@ -5,3 +5,7 @@
 ## Support window
 
 While the API is on 0.x, the current and previous minor are supported. A changelog deprecation notice is published before a minor is dropped. After 1.0, each major is supported for at least 12 months.
+
+## Deprecations
+
+- Dropped support for 0.0. `0.0.0` was a placeholder published before the Site surface. Use 0.1 or later. 0.2.0 adds `forSite(key).forms.list()`.
