@@ -680,6 +680,160 @@
           "created_at",
           "updated_at"
         ]
+      },
+      "SiteFormsResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteForm"
+            }
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "SiteForm": {
+        "type": "object",
+        "properties": {
+          "public_id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteFormField"
+            }
+          }
+        },
+        "required": [
+          "public_id",
+          "name",
+          "fields"
+        ]
+      },
+      "SiteFormField": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "type": {
+            "$ref": "#/components/schemas/SiteFormFieldType"
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "description",
+          "type",
+          "required"
+        ]
+      },
+      "SiteFormFieldType": {
+        "type": "string",
+        "enum": [
+          "text",
+          "textarea",
+          "email",
+          "phone",
+          "multiple_choice",
+          "checkboxes"
+        ]
+      },
+      "SiteFormSubmissionAccepted": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          }
+        },
+        "required": [
+          "ok"
+        ]
+      },
+      "SiteFormSubmissionInvalid": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "field",
+                "message"
+              ]
+            }
+          }
+        },
+        "required": [
+          "error",
+          "errors"
+        ]
+      },
+      "SiteFormSubmissionBody": {
+        "type": "object",
+        "properties": {
+          "values": {
+            "type": "object",
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              ]
+            }
+          },
+          "company": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "values"
+        ]
       }
     },
     "parameters": {}
@@ -999,6 +1153,158 @@
           },
           "404": {
             "description": "Unknown slug",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/site/forms": {
+      "get": {
+        "summary": "List the enabled forms of the Site",
+        "description": "Read with a Site API key on your server. Disabled forms are not listed, and neither are recipients, allowed origins, or submissions.",
+        "tags": [
+          "Integrator",
+          "Site forms"
+        ],
+        "security": [
+          {
+            "SiteApiKeyAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Enabled forms and their fields",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteFormsResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid Site API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/public/site-forms/{publicId}/submissions": {
+      "post": {
+        "summary": "Submit a form from a visitor's browser",
+        "description": "Takes no credentials, so it is safe to call from the browser. Cross-origin requests are limited to the form's allowed origins when it has any. Submissions are rate limited per form and per client address.",
+        "tags": [
+          "Integrator",
+          "Site forms"
+        ],
+        "security": [],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "publicId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SiteFormSubmissionBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Submission accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteFormSubmissionAccepted"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A value is missing or invalid. `errors` names each field by key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteFormSubmissionInvalid"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The request origin is not allowed to submit this form",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown form, a disabled form, or a malformed id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many submissions. Try again later",
             "content": {
               "application/json": {
                 "schema": {

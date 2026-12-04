@@ -26,3 +26,20 @@ export {
   pageWithSectionsSchema,
   publicSiteSchema,
 } from "./pages/schemas.js";
+export { registerSiteFormsIntegratorPaths } from "./site-forms/openapi.js";
+export type {
+  SiteForm,
+  SiteFormField,
+  SiteFormFieldType,
+  SiteFormsResponse,
+  SiteFormSubmissionBody,
+} from "./site-forms/schemas.js";
+export {
+  siteFormFieldSchema,
+  siteFormFieldTypeSchema,
+  siteFormSchema,
+  siteFormsResponseSchema,
+  siteFormSubmissionAcceptedSchema,
+  siteFormSubmissionBodySchema,
+  siteFormSubmissionInvalidSchema,
+} from "./site-forms/schemas.js";

@@ -1,6 +1,7 @@
 import type { SimplerAuth } from "./auth.js";
 import {
   createPublicPagesResource,
+  createSiteFormsResource,
   createSiteListingsResource,
   createSitePublicResource,
 } from "./resources/site-public.js";
@@ -94,6 +95,7 @@ export function createSimplerClient(config: SimplerClientConfig) {
         site: createSitePublicResource(siteTransport),
         pages: createPublicPagesResource(siteTransport),
         listings: createSiteListingsResource(siteTransport),
+        forms: createSiteFormsResource(siteTransport),
         withResources(define) {
           return extendFork(this, siteTransport.request, define);
         },
@@ -106,6 +108,7 @@ export interface SiteScopedSimplerClient {
   readonly site: ReturnType<typeof createSitePublicResource>;
   readonly pages: ReturnType<typeof createPublicPagesResource>;
   readonly listings: ReturnType<typeof createSiteListingsResource>;
+  readonly forms: ReturnType<typeof createSiteFormsResource>;
   /**
    * Return a new fork with extra resources. The receiver is unchanged.
    * Resources receive this fork's Site API key transport.

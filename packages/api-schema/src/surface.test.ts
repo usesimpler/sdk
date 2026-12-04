@@ -12,6 +12,8 @@ const SITE_MODULES = [
   "./openapi/register-integrator-paths.js",
   "./pages/openapi.js",
   "./pages/schemas.js",
+  "./site-forms/openapi.js",
+  "./site-forms/schemas.js",
 ];
 
 /** Runtime exports. Types are not values and are not part of this list. */
@@ -28,9 +30,17 @@ const SITE_VALUE_EXPORTS = [
   "registerIntegratorPaths",
   "registerListingsIntegratorPaths",
   "registerPagesIntegratorPaths",
+  "registerSiteFormsIntegratorPaths",
   "safeParseListingMediaList",
   "safeParseSiteListing",
   "safeParseSiteListingsPaginatedResponse",
+  "siteFormFieldSchema",
+  "siteFormFieldTypeSchema",
+  "siteFormSchema",
+  "siteFormSubmissionAcceptedSchema",
+  "siteFormSubmissionBodySchema",
+  "siteFormSubmissionInvalidSchema",
+  "siteFormsResponseSchema",
   "siteListListingsResponseSchema",
   "siteListingSchema",
 ];
