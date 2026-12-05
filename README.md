@@ -24,6 +24,18 @@ const { data, total } = await site.posts.list({ page: 1, limit: 10 });
 const post = await site.posts.get("spring-market-update");
 ```
 
+Group posts with categories. `postCategories.list()` returns only the categories that have a published post, so you can use it as a menu:
+
+```ts
+// [{ name: "Market updates", slug: "market-updates", post_count: 11 }, ...]
+const categories = await site.postCategories.list();
+
+// One category's posts. An unknown slug returns an empty page, not an error.
+const { data } = await site.posts.list({ category: "market-updates" });
+```
+
+Each post has a `category` (`{ name, slug }`, or `null`). The slug never changes when the realtor renames a category, so key on it, not the name.
+
 Only posts that are published and whose publish date has arrived are returned or counted. Drafts and future-dated posts never appear. `body` is HTML that Simpler cleans when the realtor saves it (formatting, links, and images uploaded to the Site; no scripts, `style`, or `class`), so you can render it directly and style it yourself. `author` is a name and photo, or `null`. The client is read only: posts are written in Simpler.
 
 ## Site forms

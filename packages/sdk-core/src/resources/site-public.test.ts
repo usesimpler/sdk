@@ -227,4 +227,48 @@ describe("forSite", () => {
       expect(Object.keys(client.forSite("site_abc").posts).sort()).toEqual(["get", "list"]);
     });
   });
+
+  it("lists the post categories that have a published post", async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => [{ name: "Market updates", slug: "market-updates", post_count: 2 }],
+      url: "http://api.test/v1/site/post-categories",
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const client = createSimplerClient({
+      apiBase: "http://api.test",
+      auth: { type: "oauth", accessToken: null },
+    });
+    const categories = await client.forSite("site_abc").postCategories.list();
+
+    expect(categories).toEqual([{ name: "Market updates", slug: "market-updates", post_count: 2 }]);
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe("http://api.test/v1/site/post-categories");
+    expect((init.headers as Record<string, string>).Authorization).toBe("Bearer site_abc");
+  });
+
+  it("filters posts by category slug, and adds nothing when no category is given", async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({ data: [], total: 0 }),
+      url: "http://api.test/v1/site/posts",
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const client = createSimplerClient({
+      apiBase: "http://api.test",
+      auth: { type: "oauth", accessToken: null },
+    });
+    const posts = client.forSite("site_abc").posts;
+    await posts.list({ category: "market-updates", page: 2 });
+    await posts.list();
+
+    expect(fetchMock.mock.calls[0]?.[0]).toBe(
+      "http://api.test/v1/site/posts?page=2&category=market-updates",
+    );
+    expect(fetchMock.mock.calls[1]?.[0]).toBe("http://api.test/v1/site/posts");
+  });
 });

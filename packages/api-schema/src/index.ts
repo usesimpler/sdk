@@ -47,12 +47,18 @@ export { registerSitePostsIntegratorPaths } from "./site-posts/openapi.js";
 export type {
   SitePost,
   SitePostAuthor,
+  SitePostCategoriesResponse,
+  SitePostCategory,
+  SitePostCategoryListItem,
   SitePostListItem,
   SitePostsQuery,
   SitePostsResponse,
 } from "./site-posts/schemas.js";
 export {
   sitePostAuthorSchema,
+  sitePostCategoriesResponseSchema,
+  sitePostCategoryListItemSchema,
+  sitePostCategorySchema,
   sitePostListItemSchema,
   sitePostSchema,
   sitePostsQuerySchema,

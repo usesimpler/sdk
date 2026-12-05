@@ -11,6 +11,7 @@ export const PUBLIC_OPENAPI_PATHS = [
   "/v1/public/site-forms/{publicId}/submissions",
   "/v1/site",
   "/v1/site/forms",
+  "/v1/site/post-categories",
   "/v1/site/posts",
   "/v1/site/posts/{slug}",
 ] as const;

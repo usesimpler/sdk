@@ -954,6 +954,9 @@
           },
           "author": {
             "$ref": "#/components/schemas/SitePostAuthor"
+          },
+          "category": {
+            "$ref": "#/components/schemas/SitePostCategory"
           }
         },
         "required": [
@@ -965,7 +968,8 @@
           "seo_title",
           "seo_description",
           "published_at",
-          "author"
+          "author",
+          "category"
         ]
       },
       "SitePostAuthor": {
@@ -991,6 +995,48 @@
           "first_name",
           "last_name",
           "photo_url"
+        ]
+      },
+      "SitePostCategory": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "slug"
+        ]
+      },
+      "SitePostCategoriesResponse": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/SitePostCategoryListItem"
+        }
+      },
+      "SitePostCategoryListItem": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/SitePostCategory"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "post_count": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "post_count"
+            ]
+          }
         ]
       },
       "SitePost": {
@@ -1507,7 +1553,7 @@
     "/v1/site/posts": {
       "get": {
         "summary": "List the published blog posts of the Site",
-        "description": "Read with a Site API key on your server. Only posts that are published and whose publish date has arrived are returned or counted, newest publish date first. Drafts and future-dated posts never appear. Each item leaves out the body: read one post to get it.",
+        "description": "Read with a Site API key on your server. Only posts that are published and whose publish date has arrived are returned or counted, newest publish date first. Drafts and future-dated posts never appear. Each item leaves out the body: read one post to get it. Pass `category` with a category slug to list only that category. A slug that matches no category, or one with no published posts, returns an empty page.",
         "tags": [
           "Integrator",
           "Site posts"
@@ -1536,6 +1582,14 @@
             "required": false,
             "name": "limit",
             "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": false,
+            "name": "category",
+            "in": "query"
           }
         ],
         "responses": {
@@ -1545,6 +1599,51 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/SitePostsResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid Site API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/site/post-categories": {
+      "get": {
+        "summary": "List the blog post categories that have a published post",
+        "description": "Read with a Site API key on your server, ordered by name. A category is listed only when at least one of its posts is published and due, and `post_count` counts only those posts. Empty categories, and categories whose posts are all drafts or not yet due, are not returned. The slug never changes, so use it in URLs and as the `category` filter.",
+        "tags": [
+          "Integrator",
+          "Site posts"
+        ],
+        "security": [
+          {
+            "SiteApiKeyAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The categories that have a published post",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SitePostCategoriesResponse"
                 }
               }
             }

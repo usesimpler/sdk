@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  sitePostCategoriesResponseSchema,
   sitePostSchema,
   sitePostsQuerySchema,
   sitePostsResponseSchema,
@@ -19,7 +20,46 @@ const listItem = {
     last_name: "Lovelace",
     photo_url: "https://example-bucket.s3.us-east-1.amazonaws.com/org/team-members/a.webp",
   },
+  category: { name: "Market updates", slug: "market-updates" },
 };
+
+describe("Site post category schemas", () => {
+  it("parses the categories that have a published post", () => {
+    const parsed = sitePostCategoriesResponseSchema.parse([
+      { name: "Buying tips", slug: "buying-tips", post_count: 4 },
+      { name: "Market updates", slug: "market-updates", post_count: 11 },
+    ]);
+    expect(parsed.map((c) => c.slug)).toEqual(["buying-tips", "market-updates"]);
+  });
+
+  it("rejects a category with no count, and does not expose an id", () => {
+    expect(sitePostCategoriesResponseSchema.safeParse([{ name: "x", slug: "x" }]).success).toBe(
+      false,
+    );
+    const parsed = sitePostCategoriesResponseSchema.parse([
+      { name: "x", slug: "x", post_count: 1, id: "secret" },
+    ]);
+    expect(parsed[0]).not.toHaveProperty("id");
+  });
+
+  it("puts a category, or null, on a post list item", () => {
+    expect(sitePostsResponseSchema.parse({ data: [listItem], total: 1 }).data[0]?.category).toEqual({
+      name: "Market updates",
+      slug: "market-updates",
+    });
+    expect(
+      sitePostsResponseSchema.parse({ data: [{ ...listItem, category: null }], total: 1 }).data[0]
+        ?.category,
+    ).toBeNull();
+  });
+
+  it("accepts a category slug in the query", () => {
+    expect(sitePostsQuerySchema.parse({ category: "market-updates", page: "2" })).toEqual({
+      category: "market-updates",
+      page: 2,
+    });
+  });
+});
 
 describe("Site post schemas", () => {
   it("parses a page of published posts with the total", () => {

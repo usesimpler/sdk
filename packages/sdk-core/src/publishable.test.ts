@@ -10,6 +10,7 @@ import type {
   SiteForm,
   SiteListing,
   SitePost,
+  SitePostCategoriesResponse,
   SitePostsQuery,
   SitePostsResponse,
 } from "./index.js";
@@ -44,6 +45,7 @@ type MarketingReads = {
     list: (query?: SitePostsQuery) => Promise<SitePostsResponse>;
     get: (slug: string) => Promise<SitePost>;
   };
+  postCategories: { list: () => Promise<SitePostCategoriesResponse> };
   listings: {
     list: () => Promise<SiteListing[]>;
     get: (id: string) => Promise<SiteListing>;
@@ -124,7 +126,7 @@ describe("Simpler API client publish surface", () => {
     ).toEqual([]);
   });
 
-  it("forSite exposes branding, pages, forms, posts, and listing list, get, and media", () => {
+  it("forSite exposes branding, pages, forms, posts, post categories, and listing list, get, and media", () => {
     const client = createSimplerClient({
       apiBase: "http://api.test",
       auth: { type: "oauth", accessToken: "session-token" },
@@ -135,6 +137,7 @@ describe("Simpler API client publish surface", () => {
       "forms",
       "listings",
       "pages",
+      "postCategories",
       "posts",
       "site",
       "withResources",
@@ -148,6 +151,8 @@ describe("Simpler API client publish surface", () => {
     expect(Object.keys(siteClient.forms)).toEqual(["list"]);
     // Posts are read only: no create, update, publish, or delete on a Site API key fork.
     expect(Object.keys(siteClient.posts).sort()).toEqual(["get", "list"]);
+    // Categories are read only too.
+    expect(Object.keys(siteClient.postCategories)).toEqual(["list"]);
   });
 
   it("forTeam and forOrg expose no resources", () => {
