@@ -7,6 +7,7 @@ import type {
   SiteFormsResponse,
   SiteListing,
   SitePost,
+  SitePostCategoriesResponse,
   SitePostsQuery,
   SitePostsResponse,
 } from "@usesimpler/api-schema";
@@ -56,12 +57,26 @@ export function createSitePostsResource(transport: Transport) {
       const params = new URLSearchParams();
       if (query?.page != null) params.set("page", String(query.page));
       if (query?.limit != null) params.set("limit", String(query.limit));
+      if (query?.category) params.set("category", query.category);
       const qs = params.toString();
       return transport.request<SitePostsResponse>(`/site/posts${qs ? `?${qs}` : ""}`);
     },
     /** One published post by slug, with its HTML body. A 404 means it is not published. */
     async get(slug: string): Promise<SitePost> {
       return transport.request<SitePost>(`/site/posts/${encodeURIComponent(slug)}`);
+    },
+  };
+}
+
+/**
+ * Site API key read of the blog post categories that have a published post. Read only: categories
+ * are managed in Simpler, so there is no create, update, or delete here.
+ */
+export function createSitePostCategoriesResource(transport: Transport) {
+  return {
+    /** Categories with at least one published post, ordered by name, each with its post count. */
+    async list(): Promise<SitePostCategoriesResponse> {
+      return transport.request<SitePostCategoriesResponse>("/site/post-categories");
     },
   };
 }
