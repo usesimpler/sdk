@@ -183,6 +183,66 @@
               "null"
             ]
           },
+          "property_type": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The agent's own wording, for example \"Detached\" or \"Condo\"."
+          },
+          "bedrooms_above_grade": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "bedrooms_below_grade": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Basement bedrooms. 3 above and 1 below is often shown as \"3+1\"."
+          },
+          "bathrooms_full": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "bathrooms_partial": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Half and other partial bathrooms."
+          },
+          "living_area": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Finished living area in square feet."
+          },
+          "lot_size_dimensions": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Lot dimensions as written, for example \"50 x 120 ft\" or \"1.3 acres\"."
+          },
+          "tax_annual_amount": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Annual property tax in integer cents (for example, 512345 is $5,123.45)."
+          },
+          "tax_year": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
           "thumbnail_url": {
             "type": [
               "string",

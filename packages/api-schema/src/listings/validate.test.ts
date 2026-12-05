@@ -51,6 +51,26 @@ describe("integrator listing response validation", () => {
     });
     expect(withSeller.ok).toBe(false);
   });
+
+  it("accepts home details on a public site listing", () => {
+    const r = safeParseSiteListing({
+      id: "listing-1",
+      property_type: "Detached",
+      bedrooms_above_grade: 3,
+      bedrooms_below_grade: 1,
+      bathrooms_full: 2,
+      bathrooms_partial: 1,
+      living_area: 2100,
+      lot_size_dimensions: "50 x 120 ft",
+      tax_annual_amount: 512_345,
+      tax_year: 2025,
+    });
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.data).toMatchObject({ bedrooms_below_grade: 1, tax_annual_amount: 512_345 });
+
+    expect(safeParseSiteListing({ id: "listing-1", bathrooms_full: 2.5 }).ok).toBe(false);
+  });
 });
 
 describe("listing OpenAPI", () => {
@@ -70,6 +90,11 @@ describe("listing OpenAPI", () => {
       description: expect.anything(),
       list_date: expect.anything(),
       expiry_date: expect.anything(),
+      property_type: expect.anything(),
+      bedrooms_above_grade: expect.anything(),
+      bathrooms_full: expect.anything(),
+      living_area: expect.anything(),
+      tax_annual_amount: expect.anything(),
       stage: expect.anything(),
       derived_stage: expect.anything(),
       linked_contacts: expect.anything(),
