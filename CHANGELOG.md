@@ -8,5 +8,6 @@ While the API is on 0.x, the current and previous minor are supported. A changel
 
 ## Deprecations
 
-- Dropped support for 0.2 and 0.1 without the usual advance notice. Site listings now include home details (bedrooms, bathrooms, living area, lot, and tax), and 0.1 and 0.2 reject listing fields they do not know: `listings.list()` returns no listings and `listings.get()` throws. Upgrade to 0.3.
+- Dropped support for 0.2 without the usual advance notice. Site listings now include home details (bedrooms, bathrooms, living area, lot, and tax), and 0.2 rejects listing fields it does not know: `listings.list()` returns no listings and `listings.get()` throws. Upgrade to 0.3.
+- Dropped support for 0.1 without the usual advance notice, for the same reason: 0.1 rejects the new home details fields, so `listings.list()` returns no listings and `listings.get()` throws. Upgrade to 0.3.
 - Dropped support for 0.0. `0.0.0` was a placeholder published before the Site surface. Use 0.1 or later. 0.2.0 adds `forSite(key).forms.list()`.
