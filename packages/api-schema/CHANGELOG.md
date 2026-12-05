@@ -1,5 +1,15 @@
 # @usesimpler/api-schema
 
+## 0.3.0
+
+### Minor Changes
+
+- 2412ab8: Site listings include home details: `property_type`, `bedrooms_above_grade`, `bedrooms_below_grade`, `bathrooms_full`, `bathrooms_partial`, `living_area` (square feet), `lot_size_dimensions`, `tax_annual_amount` (integer cents), and `tax_year`.
+
+  Earlier clients parse Site listings strictly, so once the API sends these fields, `listings.list()` on 0.1 and 0.2 returns no listings and `listings.get()` throws. Upgrade to 0.3.
+
+- 8fb22c9: Add Site posts to the Site surface. `forSite(key).posts.list({ page, limit })` reads a page of the Site's published blog posts, newest publish date first and without bodies, with the total. `forSite(key).posts.get(slug)` reads one post with its HTML body. Drafts and posts whose publish date has not arrived are never returned. The client is read only. The public OpenAPI document now describes `GET /v1/site/posts` and `GET /v1/site/posts/{slug}`.
+
 ## 0.2.0
 
 ### Minor Changes
