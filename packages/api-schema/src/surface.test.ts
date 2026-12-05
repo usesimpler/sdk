@@ -14,6 +14,8 @@ const SITE_MODULES = [
   "./pages/schemas.js",
   "./site-forms/openapi.js",
   "./site-forms/schemas.js",
+  "./site-posts/openapi.js",
+  "./site-posts/schemas.js",
 ];
 
 /** Runtime exports. Types are not values and are not part of this list. */
@@ -31,6 +33,7 @@ const SITE_VALUE_EXPORTS = [
   "registerListingsIntegratorPaths",
   "registerPagesIntegratorPaths",
   "registerSiteFormsIntegratorPaths",
+  "registerSitePostsIntegratorPaths",
   "safeParseListingMediaList",
   "safeParseSiteListing",
   "safeParseSiteListingsPaginatedResponse",
@@ -43,6 +46,11 @@ const SITE_VALUE_EXPORTS = [
   "siteFormsResponseSchema",
   "siteListListingsResponseSchema",
   "siteListingSchema",
+  "sitePostAuthorSchema",
+  "sitePostListItemSchema",
+  "sitePostSchema",
+  "sitePostsQuerySchema",
+  "sitePostsResponseSchema",
 ];
 
 describe("Integrator schema package", () => {

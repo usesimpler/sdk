@@ -834,6 +834,126 @@
         "required": [
           "values"
         ]
+      },
+      "SitePostsResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SitePostListItem"
+            }
+          },
+          "total": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "data",
+          "total"
+        ]
+      },
+      "SitePostListItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "excerpt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "cover_image_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "seo_title": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "seo_description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "published_at": {
+            "type": "string"
+          },
+          "author": {
+            "$ref": "#/components/schemas/SitePostAuthor"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "slug",
+          "excerpt",
+          "cover_image_url",
+          "seo_title",
+          "seo_description",
+          "published_at",
+          "author"
+        ]
+      },
+      "SitePostAuthor": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "first_name": {
+            "type": "string"
+          },
+          "last_name": {
+            "type": "string"
+          },
+          "photo_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "first_name",
+          "last_name",
+          "photo_url"
+        ]
+      },
+      "SitePost": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/SitePostListItem"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "body": {
+                "type": "string"
+              },
+              "updated_at": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "body",
+              "updated_at"
+            ]
+          }
+        ]
       }
     },
     "parameters": {}
@@ -1305,6 +1425,145 @@
           },
           "429": {
             "description": "Too many submissions. Try again later",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/site/posts": {
+      "get": {
+        "summary": "List the published blog posts of the Site",
+        "description": "Read with a Site API key on your server. Only posts that are published and whose publish date has arrived are returned or counted, newest publish date first. Drafts and future-dated posts never appear. Each item leaves out the body: read one post to get it.",
+        "tags": [
+          "Integrator",
+          "Site posts"
+        ],
+        "security": [
+          {
+            "SiteApiKeyAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of published posts and the total number of published posts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SitePostsResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid Site API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/site/posts/{slug}": {
+      "get": {
+        "summary": "Get a published blog post by slug",
+        "description": "A post that is a draft, is not due yet, was unpublished, belongs to another Site, or does not exist answers 404.",
+        "tags": [
+          "Integrator",
+          "Site posts"
+        ],
+        "security": [
+          {
+            "SiteApiKeyAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "slug",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The post, including its HTML body",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SitePost"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid Site API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No published post with this slug",
             "content": {
               "application/json": {
                 "schema": {

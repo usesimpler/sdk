@@ -157,4 +157,74 @@ describe("forSite", () => {
     });
     expect(Object.keys(client.forSite("site_abc").forms)).toEqual(["list"]);
   });
+
+  describe("posts", () => {
+    const item = {
+      id: "p1",
+      title: "Spring market update",
+      slug: "spring-market-update",
+      excerpt: null,
+      cover_image_url: null,
+      seo_title: null,
+      seo_description: null,
+      published_at: "2026-04-02T14:00:00.000Z",
+      author: null,
+    };
+
+    function clientWith(body: unknown, url: string) {
+      const fetchMock = vi.fn().mockResolvedValue({
+        ok: true,
+        status: 200,
+        json: async () => body,
+        url,
+      });
+      vi.stubGlobal("fetch", fetchMock);
+      const client = createSimplerClient({
+        apiBase: "http://api.test",
+        auth: { type: "oauth", accessToken: "session-token" },
+      });
+      return { fetchMock, posts: client.forSite("site_abc123secret").posts };
+    }
+
+    it("lists published posts with the Site API key, returning the page and total as sent", async () => {
+      const { fetchMock, posts } = clientWith({ data: [item], total: 23 }, "http://api.test/v1/site/posts");
+      const page = await posts.list();
+
+      expect(page).toEqual({ data: [item], total: 23 });
+      const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+      expect(url).toBe("http://api.test/v1/site/posts");
+      expect((init.headers as Record<string, string>).Authorization).toBe(
+        "Bearer site_abc123secret",
+      );
+      expect((init.headers as Record<string, string>)["X-Team-Id"]).toBeUndefined();
+    });
+
+    it("passes page and limit, and only those", async () => {
+      const { fetchMock, posts } = clientWith({ data: [], total: 0 }, "http://api.test/v1/site/posts");
+      await posts.list({ page: 2, limit: 25 });
+      expect(fetchMock.mock.calls[0]?.[0]).toBe("http://api.test/v1/site/posts?page=2&limit=25");
+
+      await posts.list({ limit: 5 });
+      expect(fetchMock.mock.calls[1]?.[0]).toBe("http://api.test/v1/site/posts?limit=5");
+    });
+
+    it("reads one post by slug, encoding the slug", async () => {
+      const { fetchMock, posts } = clientWith(
+        { ...item, body: "<p>x</p>", updated_at: "2026-04-03T00:00:00.000Z" },
+        "http://api.test/v1/site/posts/a%2Fb",
+      );
+      const post = await posts.get("a/b");
+
+      expect(post.body).toBe("<p>x</p>");
+      expect(fetchMock.mock.calls[0]?.[0]).toBe("http://api.test/v1/site/posts/a%2Fb");
+    });
+
+    it("has no way to create, change, publish, or delete a post", () => {
+      const client = createSimplerClient({
+        apiBase: "http://api.test",
+        auth: { type: "oauth", accessToken: "session-token" },
+      });
+      expect(Object.keys(client.forSite("site_abc").posts).sort()).toEqual(["get", "list"]);
+    });
+  });
 });
