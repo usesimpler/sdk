@@ -43,3 +43,18 @@ export {
   siteFormSubmissionBodySchema,
   siteFormSubmissionInvalidSchema,
 } from "./site-forms/schemas.js";
+export { registerSitePostsIntegratorPaths } from "./site-posts/openapi.js";
+export type {
+  SitePost,
+  SitePostAuthor,
+  SitePostListItem,
+  SitePostsQuery,
+  SitePostsResponse,
+} from "./site-posts/schemas.js";
+export {
+  sitePostAuthorSchema,
+  sitePostListItemSchema,
+  sitePostSchema,
+  sitePostsQuerySchema,
+  sitePostsResponseSchema,
+} from "./site-posts/schemas.js";

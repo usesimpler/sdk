@@ -9,6 +9,9 @@ import type {
   PublicSite,
   SiteForm,
   SiteListing,
+  SitePost,
+  SitePostsQuery,
+  SitePostsResponse,
 } from "./index.js";
 
 const corePackage = JSON.parse(
@@ -37,6 +40,10 @@ type MarketingReads = {
     getBySlug: (slug: string) => Promise<PageWithSections>;
   };
   forms: { list: () => Promise<SiteForm[]> };
+  posts: {
+    list: (query?: SitePostsQuery) => Promise<SitePostsResponse>;
+    get: (slug: string) => Promise<SitePost>;
+  };
   listings: {
     list: () => Promise<SiteListing[]>;
     get: (id: string) => Promise<SiteListing>;
@@ -117,7 +124,7 @@ describe("Simpler API client publish surface", () => {
     ).toEqual([]);
   });
 
-  it("forSite exposes branding, pages, forms, and listing list, get, and media", () => {
+  it("forSite exposes branding, pages, forms, posts, and listing list, get, and media", () => {
     const client = createSimplerClient({
       apiBase: "http://api.test",
       auth: { type: "oauth", accessToken: "session-token" },
@@ -128,6 +135,7 @@ describe("Simpler API client publish surface", () => {
       "forms",
       "listings",
       "pages",
+      "posts",
       "site",
       "withResources",
     ]);
@@ -138,6 +146,8 @@ describe("Simpler API client publish surface", () => {
     expect(typeof siteClient.pages.list).toBe("function");
     expect(typeof siteClient.pages.getBySlug).toBe("function");
     expect(Object.keys(siteClient.forms)).toEqual(["list"]);
+    // Posts are read only: no create, update, publish, or delete on a Site API key fork.
+    expect(Object.keys(siteClient.posts).sort()).toEqual(["get", "list"]);
   });
 
   it("forTeam and forOrg expose no resources", () => {

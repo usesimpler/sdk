@@ -8,7 +8,23 @@ Integrators install the client from npmjs.com. No token is required. The schema 
 npm install @usesimpler/sdk-core
 ```
 
-`forSite` takes a Site API key and reads Site branding, Pages, the Site's enabled forms, and Listings with their media. `forTeam` and `forOrg` ship in the same client and expose no resources.
+`forSite` takes a Site API key and reads Site branding, Pages, the Site's published blog posts, the Site's enabled forms, and Listings with their media. `forTeam` and `forOrg` ship in the same client and expose no resources.
+
+## Site posts
+
+Read a Site's published blog posts on your server with the Site API key:
+
+```ts
+const site = simpler.forSite(process.env.SITE_API_KEY);
+
+// A page of posts, newest publish date first, without bodies. `limit` defaults to 10 and is capped at 100.
+const { data, total } = await site.posts.list({ page: 1, limit: 10 });
+
+// One post by slug, with its HTML body. Throws SimplerApiError with status 404 if it is not published.
+const post = await site.posts.get("spring-market-update");
+```
+
+Only posts that are published and whose publish date has arrived are returned or counted. Drafts and future-dated posts never appear. `body` is HTML that Simpler cleans when the realtor saves it (formatting, links, and images uploaded to the Site; no scripts, `style`, or `class`), so you can render it directly and style it yourself. `author` is a name and photo, or `null`. The client is read only: posts are written in Simpler.
 
 ## Site forms
 

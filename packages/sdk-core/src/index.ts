@@ -8,6 +8,11 @@ export type {
   SiteFormField,
   SiteFormFieldType,
   SiteListing,
+  SitePost,
+  SitePostAuthor,
+  SitePostListItem,
+  SitePostsQuery,
+  SitePostsResponse,
 } from "@usesimpler/api-schema";
 export type { OAuthAuth, SessionAuth, SimplerAuth } from "./auth.js";
 export type {

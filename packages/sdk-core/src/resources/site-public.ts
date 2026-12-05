@@ -6,6 +6,9 @@ import type {
   SiteForm,
   SiteFormsResponse,
   SiteListing,
+  SitePost,
+  SitePostsQuery,
+  SitePostsResponse,
 } from "@usesimpler/api-schema";
 import { parseSiteListing, parseSiteListingsResponse } from "@usesimpler/api-schema/site-listing";
 import type { createTransport } from "../transport.js";
@@ -37,6 +40,28 @@ export function createSiteFormsResource(transport: Transport) {
     async list(): Promise<SiteForm[]> {
       const body = await transport.request<SiteFormsResponse>("/site/forms");
       return body.data;
+    },
+  };
+}
+
+/**
+ * Site API key read of the Site's published blog posts. Read only: authoring happens in Simpler, so
+ * there is no create, update, or delete here. Drafts and posts whose publish date has not arrived
+ * are never returned.
+ */
+export function createSitePostsResource(transport: Transport) {
+  return {
+    /** A page of published posts, newest first, without bodies, and the total published. */
+    async list(query?: SitePostsQuery): Promise<SitePostsResponse> {
+      const params = new URLSearchParams();
+      if (query?.page != null) params.set("page", String(query.page));
+      if (query?.limit != null) params.set("limit", String(query.limit));
+      const qs = params.toString();
+      return transport.request<SitePostsResponse>(`/site/posts${qs ? `?${qs}` : ""}`);
+    },
+    /** One published post by slug, with its HTML body. A 404 means it is not published. */
+    async get(slug: string): Promise<SitePost> {
+      return transport.request<SitePost>(`/site/posts/${encodeURIComponent(slug)}`);
     },
   };
 }

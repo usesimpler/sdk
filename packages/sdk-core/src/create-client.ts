@@ -3,6 +3,7 @@ import {
   createPublicPagesResource,
   createSiteFormsResource,
   createSiteListingsResource,
+  createSitePostsResource,
   createSitePublicResource,
 } from "./resources/site-public.js";
 import {
@@ -96,6 +97,7 @@ export function createSimplerClient(config: SimplerClientConfig) {
         pages: createPublicPagesResource(siteTransport),
         listings: createSiteListingsResource(siteTransport),
         forms: createSiteFormsResource(siteTransport),
+        posts: createSitePostsResource(siteTransport),
         withResources(define) {
           return extendFork(this, siteTransport.request, define);
         },
@@ -109,6 +111,7 @@ export interface SiteScopedSimplerClient {
   readonly pages: ReturnType<typeof createPublicPagesResource>;
   readonly listings: ReturnType<typeof createSiteListingsResource>;
   readonly forms: ReturnType<typeof createSiteFormsResource>;
+  readonly posts: ReturnType<typeof createSitePostsResource>;
   /**
    * Return a new fork with extra resources. The receiver is unchanged.
    * Resources receive this fork's Site API key transport.
