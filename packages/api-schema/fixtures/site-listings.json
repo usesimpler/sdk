@@ -8,6 +8,7 @@
       "list_date": "2024-06-01T00:00:00.000Z",
       "stage": { "id": "stage-1", "name": "Active" },
       "list_agent": {
+        "agent_id": "ag_7Kq2xM9pAbCd",
         "first_name": "Ada",
         "last_name": "Lovelace",
         "phone": "416-555-0100",

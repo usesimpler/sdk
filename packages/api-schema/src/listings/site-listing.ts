@@ -2,9 +2,13 @@ import "../patch-zod.js";
 import z from "zod";
 import { listingStageSchema } from "./listing-stage.js";
 
-/** Agent on a Site API key listing: name, phone, and photo when one is set. */
+/**
+ * Agent on a Site API key listing: name, phone, photo when one is set, and an opaque `agent_id`.
+ * The id is per Site, not a team-member id, and is what `assigned_agent_id` filters by.
+ */
 const siteListingAgentSchema = z
   .object({
+    agent_id: z.string().optional(),
     first_name: z.string(),
     last_name: z.string(),
     phone: z.string().nullable().optional(),
@@ -154,7 +158,19 @@ export const siteListListingsResponseSchema = z
   })
   .openapi("SiteListListingsResponse");
 
+/**
+ * Query for the Site API key listing list. `assigned_agent_id` is an `agent_id` read from a listing's
+ * `list_agent` or `co_list_agent`. It returns only that agent's listings (list or co-list agent),
+ * inside the Site's included stages. An id that matches no agent returns an empty list, not an error.
+ */
+export const siteListingsQuerySchema = z
+  .object({
+    assigned_agent_id: z.string().optional(),
+  })
+  .openapi("SiteListingsQuery");
+
 export type SiteListing = z.infer<typeof siteListingSchema>;
+export type SiteListingsQuery = z.infer<typeof siteListingsQuerySchema>;
 export type SiteListListingsResponse = z.infer<typeof siteListListingsResponseSchema>;
 
 /** Site API key list: `{ data, total }` of public listings. */

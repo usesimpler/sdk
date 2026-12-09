@@ -20,6 +20,7 @@ function fixture(name: string): unknown {
 
 const listings = fixture("site-listings.json") as { data: { id: string }[] };
 const listing = listings.data[0];
+const AGENT_ID = "ag_7Kq2xM9pAbCd";
 
 const schemas = siteSurfaceParsers({
   publicSiteSchema,
@@ -62,6 +63,7 @@ function happyRoutes(): Record<string, unknown> {
     "/v1/pages": fixture("page-tree.json"),
     "/v1/pages/home": fixture("page-with-sections.json"),
     "/v1/listings": listings,
+    [`/v1/listings?assigned_agent_id=${AGENT_ID}`]: listings,
     [`/v1/listings/${listing?.id}`]: listing,
     [`/v1/listings/${listing?.id}/media`]: fixture("listing-media.json"),
   };
@@ -101,6 +103,57 @@ describe("Site surface contract", () => {
         schemas,
       }),
     ).rejects.toThrow();
+  });
+
+  it("fails when the agent filter returns a listing without that agent", async () => {
+    const other = { ...listing, id: "listing-2", list_agent: { first_name: "Sam", last_name: "O" } };
+    const server = await serve({
+      ...happyRoutes(),
+      [`/v1/listings?assigned_agent_id=${AGENT_ID}`]: { data: [listing, other], total: 2 },
+    });
+    close = server.close;
+
+    await expect(
+      runSiteSurfaceContract({
+        apiBase: server.apiBase,
+        siteApiKey: "site_test",
+        createClient: createSimplerClient,
+        schemas,
+      }),
+    ).rejects.toThrow(/without that agent/);
+  });
+
+  it("fails when the agent filter drops a listing the agent is on", async () => {
+    const server = await serve({
+      ...happyRoutes(),
+      [`/v1/listings?assigned_agent_id=${AGENT_ID}`]: { data: [], total: 0 },
+    });
+    close = server.close;
+
+    await expect(
+      runSiteSurfaceContract({
+        apiBase: server.apiBase,
+        siteApiKey: "site_test",
+        createClient: createSimplerClient,
+        schemas,
+      }),
+    ).rejects.toThrow(/dropped a listing/);
+  });
+
+  it("skips the agent filter check against an API that sends no agent_id", async () => {
+    const bare = {
+      data: [{ ...listing, list_agent: { first_name: "Ada", last_name: "Lovelace" } }],
+      total: 1,
+    };
+    const server = await serve({ ...happyRoutes(), "/v1/listings": bare });
+    close = server.close;
+
+    await runSiteSurfaceContract({
+      apiBase: server.apiBase,
+      siteApiKey: "site_test",
+      createClient: createSimplerClient,
+      schemas,
+    });
   });
 
   it("fails when a Listing body includes the seller", async () => {

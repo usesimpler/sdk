@@ -46,6 +46,7 @@ const SITE_VALUE_EXPORTS = [
   "siteFormsResponseSchema",
   "siteListListingsResponseSchema",
   "siteListingSchema",
+  "siteListingsQuerySchema",
   "sitePostAuthorSchema",
   "sitePostCategoriesResponseSchema",
   "sitePostCategoryListItemSchema",

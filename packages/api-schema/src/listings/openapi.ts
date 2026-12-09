@@ -3,10 +3,14 @@ import z from "zod";
 import { apiErrorSchema } from "../openapi/api-error.js";
 import "../patch-zod.js";
 import { listingMediaItemSchema } from "./media.js";
-import { siteListingSchema, siteListListingsResponseSchema } from "./site-listing.js";
+import {
+  siteListingSchema,
+  siteListingsQuerySchema,
+  siteListListingsResponseSchema,
+} from "./site-listing.js";
 
 const siteListingBody =
-  "Address, price, description, dates, Stage name, and agent name, phone, and photo. Omits seller, seller contact id, Meta campaign ids, org id, team id, accepted Offer, agent email, and agent member ids.";
+  "Address, price, description, dates, Stage name, and each agent's name, phone, photo, and opaque per-Site agent_id. Omits seller, seller contact id, Meta campaign ids, org id, team id, accepted Offer, agent email, and agent member ids.";
 
 const siteNoIncludedStagesResponse = {
   description:
@@ -36,8 +40,13 @@ export function registerListingsIntegratorPaths(registry: OpenAPIRegistry): void
     method: "get",
     path: "/v1/listings",
     summary: "List listings for a Site API key",
+    description:
+      "Pass assigned_agent_id (an agent_id from a listing) to return only that agent's listings, as list or co-list agent. An id that matches no agent returns an empty list.",
     tags: ["Integrator", "Listings"],
     security: [{ SiteApiKeyAuth: [] }],
+    request: {
+      query: siteListingsQuerySchema,
+    },
     responses: listListingsResponses,
   });
 
