@@ -446,6 +446,9 @@
       "SiteListingAgent": {
         "type": "object",
         "properties": {
+          "agent_id": {
+            "type": "string"
+          },
           "first_name": {
             "type": "string"
           },
@@ -1068,6 +1071,7 @@
     "/v1/listings": {
       "get": {
         "summary": "List listings for a Site API key",
+        "description": "Pass assigned_agent_id (an agent_id from a listing) to return only that agent's listings, as list or co-list agent. An id that matches no agent returns an empty list.",
         "tags": [
           "Integrator",
           "Listings"
@@ -1077,9 +1081,19 @@
             "SiteApiKeyAuth": []
           }
         ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": false,
+            "name": "assigned_agent_id",
+            "in": "query"
+          }
+        ],
         "responses": {
           "200": {
-            "description": "Site API key listing list. Address, price, description, dates, Stage name, and agent name, phone, and photo. Omits seller, seller contact id, Meta campaign ids, org id, team id, accepted Offer, agent email, and agent member ids.",
+            "description": "Site API key listing list. Address, price, description, dates, Stage name, and each agent's name, phone, photo, and opaque per-Site agent_id. Omits seller, seller contact id, Meta campaign ids, org id, team id, accepted Offer, agent email, and agent member ids.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1133,7 +1147,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Public listing. Address, price, description, dates, Stage name, and agent name, phone, and photo. Omits seller, seller contact id, Meta campaign ids, org id, team id, accepted Offer, agent email, and agent member ids.",
+            "description": "Public listing. Address, price, description, dates, Stage name, and each agent's name, phone, photo, and opaque per-Site agent_id. Omits seller, seller contact id, Meta campaign ids, org id, team id, accepted Offer, agent email, and agent member ids.",
             "content": {
               "application/json": {
                 "schema": {

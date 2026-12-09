@@ -73,6 +73,71 @@ describe("forSite", () => {
     expect(url).toBe("http://api.test/v1/listings");
   });
 
+  describe("listings by agent", () => {
+    const ada = { agent_id: "ag_7Kq2xM9pAbCd", first_name: "Ada", last_name: "Lovelace" };
+
+    function listingsClient(body: unknown) {
+      const fetchMock = vi.fn().mockResolvedValue({
+        ok: true,
+        status: 200,
+        json: async () => body,
+        url: "http://api.test/v1/listings",
+      });
+      vi.stubGlobal("fetch", fetchMock);
+      const client = createSimplerClient({
+        apiBase: "http://api.test",
+        auth: { type: "oauth", accessToken: null },
+      });
+      return { fetchMock, listings: client.forSite("site_abc").listings };
+    }
+
+    it("sends only assigned_agent_id when filtering by agent", async () => {
+      const { fetchMock, listings } = listingsClient({ data: [], total: 0 });
+      await listings.list({ assigned_agent_id: "ag_7Kq2xM9pAbCd" });
+      expect(fetchMock.mock.calls[0]?.[0]).toBe(
+        "http://api.test/v1/listings?assigned_agent_id=ag_7Kq2xM9pAbCd",
+      );
+    });
+
+    it("adds nothing for no query, an empty query, or a blank agent id", async () => {
+      const { fetchMock, listings } = listingsClient({ data: [], total: 0 });
+      await listings.list();
+      await listings.list({});
+      await listings.list({ assigned_agent_id: "" });
+      for (const call of fetchMock.mock.calls) {
+        expect(call[0]).toBe("http://api.test/v1/listings");
+      }
+    });
+
+    it("encodes the agent id", async () => {
+      const { fetchMock, listings } = listingsClient({ data: [], total: 0 });
+      await listings.list({ assigned_agent_id: "a b&c" });
+      expect(fetchMock.mock.calls[0]?.[0]).toBe("http://api.test/v1/listings?assigned_agent_id=a+b%26c");
+    });
+
+    it("exposes agent_id on list and co-list agents so a filter can be built", async () => {
+      const { listings } = listingsClient({
+        data: [{ id: "listing-1", list_agent: ada, co_list_agent: { ...ada, agent_id: "ag_Zt41bWcRxYzA" } }],
+        total: 1,
+      });
+      const [first] = await listings.list();
+      expect(first?.list_agent?.agent_id).toBe("ag_7Kq2xM9pAbCd");
+      expect(first?.co_list_agent?.agent_id).toBe("ag_Zt41bWcRxYzA");
+    });
+
+    it("returns what an API that ignores the filter returns, without throwing", async () => {
+      const { listings } = listingsClient({
+        data: [
+          { id: "listing-1", list_agent: { first_name: "Ada", last_name: "Lovelace" } },
+          { id: "listing-2" },
+        ],
+        total: 2,
+      });
+      const result = await listings.list({ assigned_agent_id: "ag_7Kq2xM9pAbCd" });
+      expect(result.map((l) => l.id)).toEqual(["listing-1", "listing-2"]);
+    });
+  });
+
   it("reads the public listing body", async () => {
     const fetchMock = vi.fn().mockResolvedValue({
       ok: true,

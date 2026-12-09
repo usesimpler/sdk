@@ -1,6 +1,7 @@
 import { OpenAPIRegistry, OpenApiGeneratorV31 } from "@asteasolutions/zod-to-openapi";
 import { describe, expect, it } from "vitest";
 import { registerListingsIntegratorPaths } from "./openapi.js";
+import { siteListingsQuerySchema } from "./site-listing.js";
 import { safeParseListingMediaList, safeParseSiteListing } from "./validate.js";
 
 describe("integrator listing response validation", () => {
@@ -50,6 +51,37 @@ describe("integrator listing response validation", () => {
       team_id: "t1",
     });
     expect(withSeller.ok).toBe(false);
+  });
+
+  it("accepts an opaque agent_id on list and co-list agents and still rejects unknown keys", () => {
+    const agent = { first_name: "Ada", last_name: "Lovelace", phone: null };
+    const ok = safeParseSiteListing({
+      id: "listing-1",
+      list_agent: { ...agent, agent_id: "ag_7Kq2xM9pAbCd" },
+      co_list_agent: { ...agent, agent_id: "ag_Zt41bWcRxYzA" },
+    });
+    expect(ok.ok).toBe(true);
+    if (!ok.ok) return;
+    expect(ok.data.list_agent).toMatchObject({ agent_id: "ag_7Kq2xM9pAbCd" });
+    expect(ok.data.co_list_agent).toMatchObject({ agent_id: "ag_Zt41bWcRxYzA" });
+
+    expect(safeParseSiteListing({ id: "listing-1", list_agent: agent }).ok).toBe(true);
+    expect(
+      safeParseSiteListing({ id: "listing-1", list_agent: { ...agent, email: "a@b.co" } }).ok,
+    ).toBe(false);
+    expect(
+      safeParseSiteListing({ id: "listing-1", list_agent: { ...agent, id: "member-uuid" } }).ok,
+    ).toBe(false);
+  });
+
+  it("accepts a value and a blank string for the listings query assigned_agent_id", () => {
+    expect(siteListingsQuerySchema.parse({}).assigned_agent_id).toBeUndefined();
+    expect(siteListingsQuerySchema.parse({ assigned_agent_id: "ag_7Kq2xM9pAbCd" })).toEqual({
+      assigned_agent_id: "ag_7Kq2xM9pAbCd",
+    });
+    expect(siteListingsQuerySchema.parse({ assigned_agent_id: "" })).toEqual({
+      assigned_agent_id: "",
+    });
   });
 
   it("accepts home details on a public site listing", () => {
@@ -119,6 +151,7 @@ describe("listing OpenAPI", () => {
       properties: Record<string, unknown>;
     };
     expect(agent.properties).toMatchObject({
+      agent_id: expect.anything(),
       first_name: expect.anything(),
       last_name: expect.anything(),
       phone: expect.anything(),
@@ -144,5 +177,12 @@ describe("listing OpenAPI", () => {
     expect(JSON.stringify(oneSchema)).not.toContain("ListingRead");
     expect(doc.components?.schemas).not.toHaveProperty("Listing");
     expect(doc.paths?.["/v1/listings"]?.post).toBeUndefined();
+    const listParams = doc.paths?.["/v1/listings"]?.get?.parameters as
+      | { name: string; in: string; required?: boolean }[]
+      | undefined;
+    expect(listParams).toEqual([
+      expect.objectContaining({ name: "assigned_agent_id", in: "query" }),
+    ]);
+    expect(listParams?.[0]?.required).not.toBe(true);
   });
 });

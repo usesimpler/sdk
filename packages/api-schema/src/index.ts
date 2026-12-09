@@ -3,11 +3,16 @@ export { listingStageSchema } from "./listings/listing-stage.js";
 export type { ListingMediaItem } from "./listings/media.js";
 export { listingMediaItemSchema } from "./listings/media.js";
 export { registerListingsIntegratorPaths } from "./listings/openapi.js";
-export type { SiteListing, SiteListListingsResponse } from "./listings/site-listing.js";
+export type {
+  SiteListing,
+  SiteListingsQuery,
+  SiteListListingsResponse,
+} from "./listings/site-listing.js";
 export {
   parseSiteListing,
   parseSiteListingsResponse,
   siteListingSchema,
+  siteListingsQuerySchema,
   siteListListingsResponseSchema,
 } from "./listings/site-listing.js";
 export type { SafeParseResult } from "./listings/validate.js";

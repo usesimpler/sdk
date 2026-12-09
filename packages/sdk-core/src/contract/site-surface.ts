@@ -3,17 +3,19 @@ export type SiteSurfaceClient = {
     site: { get(): Promise<unknown> };
     pages: { list(): Promise<unknown>; getBySlug(slug: string): Promise<unknown> };
     listings: {
-      list(): Promise<readonly ListingBody[]>;
+      list(query?: { assigned_agent_id?: string }): Promise<readonly ListingBody[]>;
       get(id: string): Promise<ListingBody>;
       listMedia(id: string): Promise<unknown>;
     };
   };
 };
 
+type AgentBody = { agent_id?: string };
+
 type ListingBody = {
   id: string;
-  list_agent?: object;
-  co_list_agent?: object;
+  list_agent?: AgentBody;
+  co_list_agent?: AgentBody;
 };
 
 type PageNodeLike = {
@@ -81,7 +83,14 @@ function assertNoSeller(listing: ListingBody): void {
     if (agent && "email" in agent) {
       throw new SiteSurfaceContractError("Site listing agent includes an email.");
     }
+    if (agent && "id" in agent) {
+      throw new SiteSurfaceContractError("Site listing agent includes a member id.");
+    }
   }
+}
+
+function hasAgent(listing: ListingBody, agentId: string): boolean {
+  return listing.list_agent?.agent_id === agentId || listing.co_list_agent?.agent_id === agentId;
 }
 
 /**
@@ -116,6 +125,21 @@ export async function runSiteSurfaceContract(options: SiteSurfaceContractOptions
   const listed = options.schemas.parseListing(first);
   if (!listed.id) throw new SiteSurfaceContractError("Listing is missing an id.");
   assertNoSeller(listed);
+
+  // An API that predates the agent filter also predates `agent_id`, so there is nothing to check.
+  const agentId = listed.list_agent?.agent_id ?? listed.co_list_agent?.agent_id;
+  if (agentId) {
+    const byAgent = await site.listings.list({ assigned_agent_id: agentId });
+    if (!byAgent.some((candidate) => candidate.id === listed.id)) {
+      throw new SiteSurfaceContractError("Agent filter dropped a listing the agent is on.");
+    }
+    for (const candidate of byAgent) {
+      assertNoSeller(options.schemas.parseListing(candidate));
+      if (!hasAgent(candidate, agentId)) {
+        throw new SiteSurfaceContractError("Agent filter returned a listing without that agent.");
+      }
+    }
+  }
 
   const fetched = options.schemas.parseListing(await site.listings.get(listed.id));
   if (fetched.id !== listed.id) {

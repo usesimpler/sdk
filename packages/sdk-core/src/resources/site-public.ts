@@ -6,6 +6,7 @@ import type {
   SiteForm,
   SiteFormsResponse,
   SiteListing,
+  SiteListingsQuery,
   SitePost,
   SitePostCategoriesResponse,
   SitePostsQuery,
@@ -83,13 +84,21 @@ export function createSitePostCategoriesResource(transport: Transport) {
 
 /** Site API key listings: narrow body, plus media. */
 export function createSiteListingsResource(transport: Transport): {
-  list: () => Promise<SiteListing[]>;
+  list: (query?: SiteListingsQuery) => Promise<SiteListing[]>;
   get: (id: string) => Promise<SiteListing>;
   listMedia: (id: string) => Promise<ListingMediaItem[]>;
 } {
   return {
-    async list(): Promise<SiteListing[]> {
-      const raw = await transport.request<unknown>("/listings");
+    /**
+     * The Site's listings. Pass `assigned_agent_id` (an `agent_id` read from a listing's
+     * `list_agent` or `co_list_agent`) to get only that agent's listings. An id that matches no
+     * agent returns an empty array. An API that predates the filter ignores it and returns all.
+     */
+    async list(query?: SiteListingsQuery): Promise<SiteListing[]> {
+      const params = new URLSearchParams();
+      if (query?.assigned_agent_id) params.set("assigned_agent_id", query.assigned_agent_id);
+      const qs = params.toString();
+      const raw = await transport.request<unknown>(`/listings${qs ? `?${qs}` : ""}`);
       return parseSiteListingsResponse(raw);
     },
     async get(id: string): Promise<SiteListing> {
