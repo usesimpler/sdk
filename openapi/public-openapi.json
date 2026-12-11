@@ -243,6 +243,20 @@
               "null"
             ]
           },
+          "video_url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Link to the listing's video on a video site such as YouTube, as the agent entered it (for example, https://youtu.be/dQw4w9WgXcQ). Not an embed code."
+          },
+          "virtual_tour_url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Link to the listing's 3D or virtual tour, such as Matterport or iGuide, as the agent entered it. Not an embed code."
+          },
           "thumbnail_url": {
             "type": [
               "string",

@@ -139,6 +139,22 @@ export const siteListingSchema = z
         description: "Annual property tax in integer cents (for example, 512345 is $5,123.45).",
       }),
     tax_year: z.number().int().nullable().optional(),
+    video_url: z
+      .string()
+      .nullable()
+      .optional()
+      .openapi({
+        description:
+          "Link to the listing's video on a video site such as YouTube, as the agent entered it (for example, https://youtu.be/dQw4w9WgXcQ). Not an embed code.",
+      }),
+    virtual_tour_url: z
+      .string()
+      .nullable()
+      .optional()
+      .openapi({
+        description:
+          "Link to the listing's 3D or virtual tour, such as Matterport or iGuide, as the agent entered it. Not an embed code.",
+      }),
     thumbnail_url: z.string().nullable().optional(),
     derived_stage_id: z.string().nullable().optional(),
     derived_stage: listingStageSchema.nullable().optional(),
