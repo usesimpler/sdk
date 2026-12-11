@@ -147,6 +147,14 @@ export const siteListingSchema = z
         description:
           "Link to the listing's video on a video site such as YouTube, as the agent entered it (for example, https://youtu.be/dQw4w9WgXcQ). Not an embed code.",
       }),
+    tour_video_url: z
+      .string()
+      .nullable()
+      .optional()
+      .openapi({
+        description:
+          "Link to the listing's tour video, a recorded walkthrough of the home, as the agent entered it. Not the same as `video_url` (the listing's main video) or `virtual_tour_url` (an interactive 3D tour). Not an embed code.",
+      }),
     virtual_tour_url: z
       .string()
       .nullable()

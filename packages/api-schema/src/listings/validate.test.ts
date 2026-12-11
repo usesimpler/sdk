@@ -104,18 +104,25 @@ describe("integrator listing response validation", () => {
     expect(safeParseSiteListing({ id: "listing-1", bathrooms_full: 2.5 }).ok).toBe(false);
   });
 
-  it("accepts a video link and a virtual tour link on a public site listing", () => {
+  it("accepts a video link, a tour video link and a virtual tour link on a public site listing", () => {
     const r = safeParseSiteListing({
       id: "listing-1",
       video_url: "https://youtu.be/dQw4w9WgXcQ",
+      tour_video_url: "https://youtu.be/9bZkp7q19f0",
       virtual_tour_url: "https://my.matterport.com/show/?m=kQWKxrYt8oq",
     });
     expect(r.ok).toBe(true);
     if (!r.ok) return;
-    expect(r.data).toMatchObject({ video_url: "https://youtu.be/dQw4w9WgXcQ" });
+    expect(r.data).toMatchObject({
+      video_url: "https://youtu.be/dQw4w9WgXcQ",
+      tour_video_url: "https://youtu.be/9bZkp7q19f0",
+    });
 
-    expect(safeParseSiteListing({ id: "listing-1", video_url: null, virtual_tour_url: null }).ok).toBe(true);
+    expect(
+      safeParseSiteListing({ id: "listing-1", video_url: null, tour_video_url: null, virtual_tour_url: null }).ok,
+    ).toBe(true);
     expect(safeParseSiteListing({ id: "listing-1", video_url: 42 }).ok).toBe(false);
+    expect(safeParseSiteListing({ id: "listing-1", tour_video_url: 42 }).ok).toBe(false);
   });
 });
 
@@ -142,6 +149,7 @@ describe("listing OpenAPI", () => {
       living_area: expect.anything(),
       tax_annual_amount: expect.anything(),
       video_url: expect.anything(),
+      tour_video_url: expect.anything(),
       virtual_tour_url: expect.anything(),
       stage: expect.anything(),
       derived_stage: expect.anything(),
