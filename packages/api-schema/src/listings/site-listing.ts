@@ -186,10 +186,16 @@ export const siteListListingsResponseSchema = z
  * Query for the Site API key listing list. `assigned_agent_id` is an `agent_id` read from a listing's
  * `list_agent` or `co_list_agent`. It returns only that agent's listings (list or co-list agent),
  * inside the Site's included stages. An id that matches no agent returns an empty list, not an error.
+ *
+ * `q` searches the listing address: every word must appear in `street_address`, `street_number`,
+ * `street_name`, `unit_number`, `city`, `state_or_province`, or `postal_code`, ignoring case and
+ * accents. A postal code also matches without its space. Blank means no filter; at most 100
+ * characters. Both filters can be combined.
  */
 export const siteListingsQuerySchema = z
   .object({
     assigned_agent_id: z.string().optional(),
+    q: z.string().optional(),
   })
   .openapi("SiteListingsQuery");
 

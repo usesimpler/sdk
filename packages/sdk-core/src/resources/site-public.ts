@@ -92,11 +92,14 @@ export function createSiteListingsResource(transport: Transport): {
     /**
      * The Site's listings. Pass `assigned_agent_id` (an `agent_id` read from a listing's
      * `list_agent` or `co_list_agent`) to get only that agent's listings. An id that matches no
-     * agent returns an empty array. An API that predates the filter ignores it and returns all.
+     * agent returns an empty array. Pass `q` to search by address: every word must appear in the
+     * listing's street, unit, city, state or province, or postal code, ignoring case and accents.
+     * Both filters can be combined. An API that predates a filter ignores it and returns all.
      */
     async list(query?: SiteListingsQuery): Promise<SiteListing[]> {
       const params = new URLSearchParams();
       if (query?.assigned_agent_id) params.set("assigned_agent_id", query.assigned_agent_id);
+      if (query?.q) params.set("q", query.q);
       const qs = params.toString();
       const raw = await transport.request<unknown>(`/listings${qs ? `?${qs}` : ""}`);
       return parseSiteListingsResponse(raw);

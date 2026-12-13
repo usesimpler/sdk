@@ -123,6 +123,48 @@ describe("Site surface contract", () => {
     ).rejects.toThrow(/without that agent/);
   });
 
+  describe("address search", () => {
+    const located = { ...listing, city: "Toronto" };
+    const locatedList = { data: [located], total: 1 };
+
+    function searchRoutes(searchResult: unknown): Record<string, unknown> {
+      return {
+        ...happyRoutes(),
+        "/v1/listings": locatedList,
+        [`/v1/listings?assigned_agent_id=${AGENT_ID}`]: locatedList,
+        "/v1/listings?q=Toronto": searchResult,
+      };
+    }
+
+    async function run(routes: Record<string, unknown>): Promise<void> {
+      const server = await serve(routes);
+      close = server.close;
+      await runSiteSurfaceContract({
+        apiBase: server.apiBase,
+        siteApiKey: "site_test",
+        createClient: createSimplerClient,
+        schemas,
+      });
+    }
+
+    it("accepts a search by the listing's city that returns it", async () => {
+      await run(searchRoutes(locatedList));
+    });
+
+    it("fails when the search drops the listing at that address", async () => {
+      await expect(run(searchRoutes({ data: [], total: 0 }))).rejects.toThrow(
+        /Address search dropped/,
+      );
+    });
+
+    it("fails when the search returns a listing outside the Site", async () => {
+      const stranger = { ...located, id: "listing-elsewhere" };
+      await expect(
+        run(searchRoutes({ data: [located, stranger], total: 2 })),
+      ).rejects.toThrow(/outside the Site/);
+    });
+  });
+
   it("fails when the agent filter drops a listing the agent is on", async () => {
     const server = await serve({
       ...happyRoutes(),
