@@ -109,6 +109,28 @@ describe("forSite", () => {
       }
     });
 
+    it("sends q when searching by address, encoded", async () => {
+      const { fetchMock, listings } = listingsClient({ data: [], total: 0 });
+      await listings.list({ q: "123 Main St, #4" });
+      expect(fetchMock.mock.calls[0]?.[0]).toBe(
+        "http://api.test/v1/listings?q=123+Main+St%2C+%234",
+      );
+    });
+
+    it("sends q with the agent filter", async () => {
+      const { fetchMock, listings } = listingsClient({ data: [], total: 0 });
+      await listings.list({ assigned_agent_id: "ag_7Kq2xM9pAbCd", q: "main" });
+      expect(fetchMock.mock.calls[0]?.[0]).toBe(
+        "http://api.test/v1/listings?assigned_agent_id=ag_7Kq2xM9pAbCd&q=main",
+      );
+    });
+
+    it("adds nothing for a blank q", async () => {
+      const { fetchMock, listings } = listingsClient({ data: [], total: 0 });
+      await listings.list({ q: "" });
+      expect(fetchMock.mock.calls[0]?.[0]).toBe("http://api.test/v1/listings");
+    });
+
     it("encodes the agent id", async () => {
       const { fetchMock, listings } = listingsClient({ data: [], total: 0 });
       await listings.list({ assigned_agent_id: "a b&c" });

@@ -84,6 +84,15 @@ describe("integrator listing response validation", () => {
     });
   });
 
+  it("accepts a value and a blank string for the listings query q", () => {
+    expect(siteListingsQuerySchema.parse({}).q).toBeUndefined();
+    expect(siteListingsQuerySchema.parse({ q: "123 Main St" })).toEqual({ q: "123 Main St" });
+    expect(siteListingsQuerySchema.parse({ q: "" })).toEqual({ q: "" });
+    expect(
+      siteListingsQuerySchema.parse({ q: "main", assigned_agent_id: "ag_7Kq2xM9pAbCd" }),
+    ).toEqual({ q: "main", assigned_agent_id: "ag_7Kq2xM9pAbCd" });
+  });
+
   it("accepts home details on a public site listing", () => {
     const r = safeParseSiteListing({
       id: "listing-1",
@@ -206,7 +215,9 @@ describe("listing OpenAPI", () => {
       | undefined;
     expect(listParams).toEqual([
       expect.objectContaining({ name: "assigned_agent_id", in: "query" }),
+      expect.objectContaining({ name: "q", in: "query" }),
     ]);
     expect(listParams?.[0]?.required).not.toBe(true);
+    expect(listParams?.[1]?.required).not.toBe(true);
   });
 });

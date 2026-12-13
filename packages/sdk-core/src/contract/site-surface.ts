@@ -3,7 +3,7 @@ export type SiteSurfaceClient = {
     site: { get(): Promise<unknown> };
     pages: { list(): Promise<unknown>; getBySlug(slug: string): Promise<unknown> };
     listings: {
-      list(query?: { assigned_agent_id?: string }): Promise<readonly ListingBody[]>;
+      list(query?: { assigned_agent_id?: string; q?: string }): Promise<readonly ListingBody[]>;
       get(id: string): Promise<ListingBody>;
       listMedia(id: string): Promise<unknown>;
     };
@@ -16,6 +16,8 @@ type ListingBody = {
   id: string;
   list_agent?: AgentBody;
   co_list_agent?: AgentBody;
+  city?: string | null;
+  street_name?: string | null;
 };
 
 type PageNodeLike = {
@@ -137,6 +139,23 @@ export async function runSiteSurfaceContract(options: SiteSurfaceContractOptions
       assertNoSeller(options.schemas.parseListing(candidate));
       if (!hasAgent(candidate, agentId)) {
         throw new SiteSurfaceContractError("Agent filter returned a listing without that agent.");
+      }
+    }
+  }
+
+  // An API that predates the address search ignores `q` and returns every listing, which still
+  // passes: the searched listing is there and nothing outside the Site is.
+  const searchTerm = (listed.city ?? listed.street_name ?? "").trim();
+  if (searchTerm) {
+    const allowedIds = new Set(listings.map((candidate) => candidate.id));
+    const bySearch = await site.listings.list({ q: searchTerm });
+    if (!bySearch.some((candidate) => candidate.id === listed.id)) {
+      throw new SiteSurfaceContractError("Address search dropped a listing at that address.");
+    }
+    for (const candidate of bySearch) {
+      assertNoSeller(options.schemas.parseListing(candidate));
+      if (!allowedIds.has(candidate.id)) {
+        throw new SiteSurfaceContractError("Address search returned a listing outside the Site.");
       }
     }
   }
