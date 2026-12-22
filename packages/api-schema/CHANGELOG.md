@@ -1,5 +1,11 @@
 # @usesimpler/api-schema
 
+## 0.8.0
+
+### Minor Changes
+
+- 2ffb8df: Remove `forOrg` and the `OrgTenantScope` type. A team is the only tenant, so use `forTeam(teamId)`; a team's id is the same as its organization id. `forOrg` exposed no resources, and `forSite` is unchanged.
+
 ## 0.7.0
 
 ### Minor Changes
