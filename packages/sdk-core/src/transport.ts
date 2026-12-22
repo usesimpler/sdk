@@ -49,21 +49,6 @@ function applyTenant(
 ): { url: string; headers: Record<string, string> } {
   if (!tenant || tenant.kind === "site") return { url, headers: {} };
   const sep = url.includes("?") ? "&" : "?";
-  if (tenant.kind === "org") {
-    if (tenant.orgSlug) {
-      return {
-        url: `${url}${sep}org_slug=${encodeURIComponent(tenant.orgSlug)}`,
-        headers: { "X-Org-Slug": tenant.orgSlug },
-      };
-    }
-    if (tenant.orgId) {
-      return {
-        url: `${url}${sep}org_id=${encodeURIComponent(tenant.orgId)}`,
-        headers: { "X-Org-Id": tenant.orgId },
-      };
-    }
-    return { url, headers: {} };
-  }
   const headers = { "X-Team-Id": tenant.teamId };
   if (url.includes("team_id=")) return { url, headers };
   return { url: `${url}${sep}team_id=${encodeURIComponent(tenant.teamId)}`, headers };

@@ -8,7 +8,7 @@ Integrators install the client from npmjs.com. No token is required. The schema 
 npm install @usesimpler/sdk-core
 ```
 
-`forSite` takes a Site API key and reads Site branding, Pages, the Site's published blog posts, the Site's enabled forms, and Listings with their media. `forTeam` and `forOrg` ship in the same client and expose no resources.
+`forSite` takes a Site API key and reads Site branding, Pages, the Site's published blog posts, the Site's enabled forms, and Listings with their media. `forTeam` ships in the same client and exposes no resources.
 
 ## Site posts
 

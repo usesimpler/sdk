@@ -7,13 +7,7 @@ import {
   createSitePostsResource,
   createSitePublicResource,
 } from "./resources/site-public.js";
-import {
-  type OrgTenantScope,
-  orgTenant,
-  siteTenant,
-  type TeamTenantScope,
-  teamTenant,
-} from "./tenant.js";
+import { siteTenant, type TeamTenantScope, teamTenant } from "./tenant.js";
 import {
   createTransport,
   DEFAULT_TIMEOUT_MS,
@@ -49,10 +43,7 @@ function extendFork<TBase extends object, TResources extends object>(
   return { ...base, ...define({ request }) };
 }
 
-function scopedClient(
-  config: TransportConfig,
-  tenant: OrgTenantScope | TeamTenantScope,
-): ScopedSimplerClient {
+function scopedClient(config: TransportConfig, tenant: TeamTenantScope): ScopedSimplerClient {
   const transport = createTransport(config, tenant);
   return {
     request: transport.request,
@@ -71,13 +62,9 @@ export function createSimplerClient(config: SimplerClientConfig) {
   const rootTransport = createTransport(transportConfig);
 
   return {
-    /** Authenticated routes that are not org, team, or site scoped. */
+    /** Authenticated routes that are not team or site scoped. */
     request<T>(path: string, options?: RequestOptions): Promise<T> {
       return rootTransport.request(path, options);
-    },
-
-    forOrg(scope: { orgSlug?: string | null; orgId?: string | null }): ScopedSimplerClient {
-      return scopedClient(transportConfig, orgTenant(scope));
     },
 
     forTeam(teamId: string): ScopedSimplerClient {

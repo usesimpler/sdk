@@ -155,15 +155,13 @@ describe("Simpler API client publish surface", () => {
     expect(Object.keys(siteClient.postCategories)).toEqual(["list"]);
   });
 
-  it("forTeam and forOrg expose no resources", () => {
+  it("forTeam is the only tenant fork and exposes no resources", () => {
     const client = createSimplerClient({
       apiBase: "http://api.test",
       auth: { type: "session", getAccessToken: async () => "sess" },
     });
-    const forks = [client.forTeam("team-1"), client.forOrg({ orgSlug: "acme" })];
-    for (const fork of forks) {
-      expect(Object.keys(fork).sort()).toEqual(["request", "withResources"]);
-    }
+    expect(Object.keys(client).sort()).toEqual(["forSite", "forTeam", "request"]);
+    expect(Object.keys(client.forTeam("team-1")).sort()).toEqual(["request", "withResources"]);
     expect(client).not.toHaveProperty("integrations");
     expect(client).not.toHaveProperty("meTeams");
     expect(client).not.toHaveProperty("deals");
