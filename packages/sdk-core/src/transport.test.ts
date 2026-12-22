@@ -1,37 +1,39 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { SimplerApiError } from "./errors.js";
 import { createTransport } from "./transport.js";
-import { orgTenant, teamTenant } from "./tenant.js";
+import { teamTenant } from "./tenant.js";
 
 describe("createTransport", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
   });
 
-  it("applies org_slug tenant to public listing list URL", async () => {
+  it("sends the team without a bearer token when there is no access token", async () => {
     const fetchMock = vi.fn().mockResolvedValue({
       ok: true,
       status: 200,
       json: async () => ({ data: [] }),
-      url: "http://api.test/v1/listings?org_slug=acme",
+      url: "http://api.test/v1/listings?team_id=t1",
     });
     vi.stubGlobal("fetch", fetchMock);
 
     const { request } = createTransport(
       { apiBase: "http://api.test", auth: { type: "oauth", accessToken: null } },
-      orgTenant({ orgSlug: "acme" }),
+      teamTenant("t1"),
     );
 
     await request("/listings");
 
     expect(fetchMock).toHaveBeenCalledWith(
-      "http://api.test/v1/listings?org_slug=acme",
+      "http://api.test/v1/listings?team_id=t1",
       expect.objectContaining({
         headers: expect.objectContaining({
-          "X-Org-Slug": "acme",
+          "X-Team-Id": "t1",
         }),
       }),
     );
+    const headers = (fetchMock.mock.calls[0]?.[1]?.headers ?? {}) as Record<string, string>;
+    expect(headers.Authorization).toBeUndefined();
   });
 
   it("applies team_id and bearer for platform requests", async () => {

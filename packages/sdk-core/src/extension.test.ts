@@ -45,35 +45,6 @@ describe("fork extension", () => {
     );
   });
 
-  it("sends the org tenant header for an outside resource", async () => {
-    const fetchMock = vi.fn().mockResolvedValue({
-      ok: true,
-      status: 200,
-      json: async () => ({ id: "w1" }),
-      url: "http://api.test/v1/widgets/w1",
-    });
-    vi.stubGlobal("fetch", fetchMock);
-
-    const client = createSimplerClient({
-      apiBase: "http://api.test",
-      auth: { type: "oauth", accessToken: "tok_org" },
-    });
-    await client
-      .forOrg({ orgSlug: "acme" })
-      .withResources((transport) => ({ widgets: createWidgetsResource(transport) }))
-      .widgets.get("w1");
-
-    expect(fetchMock).toHaveBeenCalledWith(
-      "http://api.test/v1/widgets/w1?org_slug=acme",
-      expect.objectContaining({
-        headers: expect.objectContaining({
-          Authorization: "Bearer tok_org",
-          "X-Org-Slug": "acme",
-        }),
-      }),
-    );
-  });
-
   it("throws SimplerApiError when the outside resource gets an error response", async () => {
     vi.stubGlobal(
       "fetch",
@@ -116,7 +87,7 @@ describe("fork extension", () => {
       timeoutMs: 2500,
     });
     const widgets = client
-      .forOrg({ orgId: "org-1" })
+      .forTeam("team-1")
       .withResources((transport) => ({ widgets: createWidgetsResource(transport) })).widgets;
 
     await expect(widgets.get("w1")).rejects.toBeInstanceOf(SimplerApiError);

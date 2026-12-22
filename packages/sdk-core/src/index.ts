@@ -26,6 +26,6 @@ export type {
 } from "./create-client.js";
 export { createSimplerClient } from "./create-client.js";
 export { SimplerApiError } from "./errors.js";
-export type { OrgTenantScope, SiteTenantScope, TeamTenantScope, TenantScope } from "./tenant.js";
+export type { SiteTenantScope, TeamTenantScope, TenantScope } from "./tenant.js";
 export type { RequestOptions, SimplerTransport, TransportConfig } from "./transport.js";
 export { createTransport, DEFAULT_TIMEOUT_MS, isTimeoutError } from "./transport.js";
